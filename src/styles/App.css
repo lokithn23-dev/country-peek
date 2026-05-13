@@ -1,19 +1,59 @@
-body {
-  margin: 0;
-  padding: 0;
-  font-family: Arial, sans-serif;
-  background-color: #f4f4f4;
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
+  padding: 20px;
 }
 
-.page {
-  text-align: center;
-  margin-top: 100px;
+.card {
+  display: block;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  transition: 0.3s ease;
 }
 
-h1 {
-  color: #222;
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
 }
 
-p {
-  color: #555;
+.card__flag {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.card__body {
+  padding: 16px;
+}
+
+.card__name {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: #111827;
+}
+
+.card__body p {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 6px 0;
+}
+
+.card__body p span {
+  font-weight: 600;
+  color: #374151;
+}
+
+.home__status {
+  padding: 20px;
+  color: #6b7280;
+}
+
+.home__status--error {
+  color: red;
 }
