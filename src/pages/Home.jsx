@@ -1,90 +1,106 @@
 import { useState, useEffect } from "react";
 import CountryCard from "../components/CountryCard";
+import SearchBar from "../components/SearchBar";
+import FilterBar from "../components/FilterBar";
 
 function Home() {
   const [query, setQuery] = useState("");
   const [countries, setCountries] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState("");
+
+  // Region filter state
+  const [region, setRegion] = useState("All");
+
+  // Sort state
+  const [sortBy, setSortBy] = useState("");
 
   useEffect(() => {
-    if (!query) {
+    if (!query.trim()) {
       setCountries([]);
-      setError(null);
       return;
     }
 
-    const timer = setTimeout(() => {
-      setLoading(true);
+    async function fetchCountries() {
+      try {
+        setLoading(true);
+        setError("");
 
-      fetch(`https://restcountries.com/v3.1/name/${query}`)
-        .then((res) => {
-          if (!res.ok) {
-            throw new Error("No countries found.");
-          }
+        const response = await fetch(
+          `https://restcountries.com/v3.1/name/${query}`
+        );
 
-          return res.json();
-        })
-        .then((data) => {
-          setCountries(data);
-          setError(null);
-        })
-        .catch(() => {
-          setCountries([]);
-          setError("No countries found.");
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    }, 400);
+        if (!response.ok) {
+          throw new Error("Countries not found");
+        }
 
-    return () => clearTimeout(timer);
+        const data = await response.json();
+
+        setCountries(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCountries();
   }, [query]);
 
+  // Derived filtered + sorted data
+  const displayed = [...countries]
+    .filter(
+      (country) =>
+        region === "All" ||
+        country.region === region
+    )
+    .sort((a, b) => {
+      if (sortBy === "name") {
+        return a.name.common.localeCompare(
+          b.name.common
+        );
+      }
+
+      if (sortBy === "population") {
+        return b.population - a.population;
+      }
+
+      return 0;
+    });
+
   return (
-    <div className="home">
-      <input
-        type="text"
-        placeholder="Search countries..."
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className="search-input"
+    <main className="home">
+      <SearchBar
+        query={query}
+        onQueryChange={setQuery}
       />
 
-      {loading && (
-        <p className="home__status">
-          Loading...
-        </p>
-      )}
+      <FilterBar
+        region={region}
+        onRegionChange={setRegion}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+      />
 
-      {error && (
-        <p className="home__status home__status--error">
-          {error}
-        </p>
-      )}
+      {loading && <p>Loading...</p>}
 
-      {!loading &&
-        !error &&
-        countries.length > 0 && (
-          <div className="cards-grid">
-            {countries.map((country) => (
-              <CountryCard
-                key={country.cca3}
-                country={country}
-              />
-            ))}
-          </div>
-        )}
+      {error && <p>{error}</p>}
 
       {!loading &&
         !error &&
-        countries.length === 0 &&
-        !query && (
-          <p className="home__status">
-            Start searching to explore countries.
-          </p>
+        countries.length === 0 && (
+          <p>Search for countries to begin.</p>
         )}
-    </div>
+
+      <section className="cards-grid">
+        {displayed.map((country) => (
+          <CountryCard
+            key={country.cca3}
+            country={country}
+          />
+        ))}
+      </section>
+    </main>
   );
 }
 
